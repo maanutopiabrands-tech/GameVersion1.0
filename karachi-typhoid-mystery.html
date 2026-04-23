@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karachi Typhoid Mystery</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --cream:#FFF8ED; --sand:#F5E6C8; --orange:#E8722A; --teal:#2A8A7A;
+    --ink:#1C1C2E; --red:#D94040; --green:#4CAF50; --yellow:#F5C542;
+    --purple:#7B5EA7; --line:#1C1C2E; --white:#FFFFFF; --sky:#87CEEB;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+
+  /* SCREENS */
+  .screen{display:none;width:100%;min-height:100vh;flex-direction:column;}
+  .screen.active{display:flex;}
+
+  /* TITLE */
+  #screen-title{background:linear-gradient(180deg,#87CEEB 0%,#B8E0F7 40%,#F5E6C8 100%);align-items:center;}
+  .city-scene{width:100%;max-width:700px;margin:0 auto;display:block;}
+  .title-box{background:var(--orange);border:4px solid var(--line);border-radius:18px;padding:16px 24px;text-align:center;margin:0 auto 10px;max-width:540px;width:calc(100% - 32px);box-shadow:6px 6px 0 var(--line);}
+  .title-main{font-family:'Fredoka One',cursive;font-size:clamp(1.8rem,5vw,2.6rem);color:var(--white);text-shadow:3px 3px 0 var(--line);line-height:1.15;}
+  .title-sub{font-size:.9rem;color:var(--sand);font-weight:700;margin-top:4px;letter-spacing:2px;text-transform:uppercase;}
+  .title-footer{background:var(--teal);border-top:4px solid var(--line);padding:20px;text-align:center;width:100%;margin-top:auto;}
+  .btn-start{background:var(--yellow);border:3px solid var(--line);border-radius:50px;padding:13px 44px;font-family:'Fredoka One',cursive;font-size:1.35rem;color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .1s,box-shadow .1s;text-transform:uppercase;letter-spacing:1px;}
+  .btn-start:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line);}
+  .btn-start:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line);}
+  .tagline{color:var(--white);font-size:.85rem;font-weight:700;margin-top:8px;}
+
+  /* INTRO */
+  #screen-intro{background:var(--cream);overflow-y:auto;}
+  .intro-wrap{width:100%;max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:0;}
+  .panel-header{background:var(--teal);border:3px solid var(--line);border-radius:12px 12px 0 0;padding:10px 18px;font-family:'Fredoka One',cursive;color:var(--white);font-size:1.05rem;letter-spacing:.5px;}
+  .panel-body{background:var(--white);border:3px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:16px;margin-bottom:14px;}
+  .story-text{font-size:.9rem;line-height:1.65;color:var(--ink);margin-bottom:8px;}
+  .story-text strong{color:var(--teal);}
+  .char-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+  .char-card{background:var(--sand);border:3px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center;width:148px;box-shadow:3px 3px 0 var(--line);}
+  .char-card svg{display:block;margin:0 auto 6px;}
+  .char-name{font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--orange);}
+  .char-role{font-size:.72rem;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:1px;}
+
+  /* GAME */
+  #screen-game{background:var(--cream);overflow-y:auto;}
+  .game-top-bar{background:var(--teal);border-bottom:3px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;width:100%;flex-shrink:0;gap:8px;position:sticky;top:0;z-index:10;}
+  .game-title-bar{font-family:'Fredoka One',cursive;color:var(--white);font-size:1rem;white-space:nowrap;}
+  .health-wrap{display:flex;align-items:center;gap:6px;}
+  .health-label{color:var(--white);font-size:.75rem;font-weight:700;white-space:nowrap;}
+  .health-bar{width:80px;height:13px;background:rgba(0,0,0,.3);border:2px solid var(--white);border-radius:8px;overflow:hidden;}
+  .health-fill{height:100%;border-radius:6px;transition:width .4s,background .4s;}
+  .score-display{background:var(--yellow);border:2px solid var(--line);border-radius:20px;padding:3px 12px;font-family:'Fredoka One',cursive;font-size:.9rem;color:var(--ink);white-space:nowrap;}
+  .game-area{flex:1;width:100%;max-width:700px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .map-label{font-family:'Fredoka One',cursive;font-size:.95rem;color:var(--teal);text-align:center;text-transform:uppercase;letter-spacing:2px;}
+  .progress-dots{display:flex;gap:6px;justify-content:center;}
+  .dot{width:10px;height:10px;border:2px solid var(--line);border-radius:50%;background:var(--sand);transition:background .25s;}
+  .dot.done{background:var(--green);}
+  .loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .loc-card{background:var(--white);border:3px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s;position:relative;user-select:none;}
+  .loc-card:hover:not(.visited){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line);}
+  .loc-card:active:not(.visited){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line);}
+  .loc-card.visited{cursor:default;}
+  .visited-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:.85rem;border-radius:11px;pointer-events:none;}
+  .visited-overlay.vok{background:rgba(76,175,80,.82);color:#fff;}
+  .visited-overlay.vsrc{background:rgba(217,64,64,.88);color:#fff;}
+  .loc-illus{display:flex;align-items:center;justify-content:center;padding:6px;height:88px;border-bottom:3px solid var(--line);overflow:hidden;}
+  .loc-illus svg{width:100%;max-width:120px;height:auto;}
+  .loc-name{background:var(--teal);color:var(--white);font-family:'Fredoka One',cursive;font-size:.9rem;padding:4px 8px;text-align:center;border-bottom:2px solid var(--line);}
+  .loc-hint{padding:5px 8px;font-size:.75rem;font-weight:700;color:var(--ink);text-align:center;background:var(--cream);line-height:1.3;}
+  .clue-panel{background:var(--white);border:3px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:3px 3px 0 var(--line);}
+  .clue-panel-title{font-family:'Fredoka One',cursive;font-size:.88rem;color:var(--orange);margin-bottom:6px;}
+  .clue-list{display:flex;flex-wrap:wrap;gap:5px;}
+  .clue-tag{background:var(--yellow);border:2px solid var(--line);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:700;color:var(--ink);}
+  .no-clue{font-size:.8rem;color:#888;font-weight:600;}
+
+  /* MODAL */
+  .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:center;justify-content:center;padding:14px;overflow-y:auto;}
+  .modal-backdrop.open{display:flex;}
+  .modal-box{background:var(--cream);border:4px solid var(--line);border-radius:18px;max-width:480px;width:100%;box-shadow:8px 8px 0 var(--line);overflow:hidden;animation:popIn .22s ease;position:relative;}
+  @keyframes popIn{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal-header{background:var(--orange);border-bottom:3px solid var(--line);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-family:'Fredoka One',cursive;color:var(--white);font-size:1.1rem;}
+  .modal-close{background:var(--red);border:2px solid var(--line);border-radius:50%;width:30px;height:30px;font-size:1rem;cursor:pointer;color:white;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;}
+  .modal-close:hover{opacity:.85;}
+  .modal-scene{background:var(--sand);border-bottom:3px solid var(--line);display:flex;align-items:flex-start;justify-content:center;padding:14px;gap:14px;flex-wrap:wrap;}
+  .modal-scene svg{flex-shrink:0;}
+  .modal-dialogue{max-width:200px;font-size:.82rem;line-height:1.55;font-weight:600;color:var(--ink);flex:1;min-width:140px;}
+  .modal-body{padding:14px 16px;}
+  .modal-q{font-size:.88rem;line-height:1.55;margin-bottom:10px;color:var(--ink);background:var(--sand);border:2px solid var(--line);border-radius:8px;padding:9px 12px;}
+  .modal-q strong{color:var(--teal);}
+  .choices{display:flex;flex-direction:column;gap:7px;}
+  .choice-btn{background:var(--white);border:2px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.86rem;font-weight:700;color:var(--ink);transition:background .15s,transform .1s;display:flex;align-items:center;gap:8px;width:100%;}
+  .choice-btn:hover:not(:disabled){background:var(--sand);transform:translateX(3px);}
+  .choice-btn:disabled{cursor:default;}
+  .choice-btn.correct{background:#C8F0C8!important;border-color:var(--green)!important;}
+  .choice-btn.wrong{background:#F8D0D0!important;border-color:var(--red)!important;}
+  .choice-lbl{font-weight:800;font-size:.9rem;flex-shrink:0;}
+  .fb-banner{display:none;margin-top:10px;border-radius:8px;padding:9px 12px;font-size:.84rem;font-weight:700;line-height:1.5;border:2px solid var(--line);}
+  .fb-banner.ok{display:block;background:#C8F0C8;color:#1A4A1A;}
+  .fb-banner.bad{display:block;background:#F8D0D0;color:#4A1A1A;}
+
+  /* RESULT */
+  #screen-result{background:linear-gradient(150deg,var(--sky),var(--sand));align-items:center;justify-content:center;padding:24px;overflow-y:auto;}
+  .result-box{background:var(--white);border:4px solid var(--line);border-radius:20px;padding:26px 28px;max-width:480px;width:100%;box-shadow:8px 8px 0 var(--line);text-align:center;}
+  .result-icon{font-size:3.2rem;margin-bottom:8px;}
+  .result-title{font-family:'Fredoka One',cursive;font-size:1.9rem;color:var(--orange);margin-bottom:8px;}
+  .result-text{font-size:.9rem;line-height:1.65;margin-bottom:16px;color:var(--ink);}
+  .result-score{background:var(--teal);border:3px solid var(--line);border-radius:12px;padding:11px;margin-bottom:16px;color:var(--white);font-family:'Fredoka One',cursive;font-size:1.2rem;}
+
+  /* SHARED BTN */
+  .btn-action{background:var(--teal);border:3px solid var(--line);border-radius:50px;padding:11px 28px;font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--white);cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .1s,box-shadow .1s;text-transform:uppercase;letter-spacing:1px;display:inline-block;margin:4px;}
+  .btn-action.orange{background:var(--orange);}
+  .btn-action:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line);}
+  .btn-action:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line);}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--white);padding:9px 22px;border-radius:30px;font-family:'Fredoka One',cursive;font-size:.95rem;z-index:300;transition:transform .3s;border:2px solid var(--orange);pointer-events:none;text-align:center;max-width:320px;width:90%;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:400px){
+    .loc-grid{grid-template-columns:1fr;}
+    .loc-card{max-width:320px;margin:0 auto;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ TITLE ══ -->
+<div id="screen-title" class="screen active">
+  <svg class="city-scene" viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87CEEB"/><stop offset="100%" stop-color="#C8E8F8"/></linearGradient></defs>
+    <rect width="700" height="260" fill="url(#sg)"/>
+    <circle cx="614" cy="48" r="34" fill="#F5C542" stroke="#1C1C2E" stroke-width="2.5"/>
+    <line x1="614" y1="6"  x2="614" y2="0"  stroke="#1C1C2E" stroke-width="2"/>
+    <line x1="651" y1="20" x2="655" y2="15" stroke="#1C1C2E" stroke-width="2"/>
+    <line x1="658" y1="54" x2="664" y2="54" stroke="#1C1C2E" stroke-width="2"/>
+    <!-- minaret -->
+    <rect x="22" y="58" width="22" height="96" fill="#E8D5B0" stroke="#1C1C2E" stroke-width="2"/>
+    <polygon points="33,45 19,68 47,68" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="2"/>
+    <circle cx="33" cy="43" r="5" fill="#F5C542" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="25" y="88"  width="16" height="8" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="25" y="108" width="16" height="8" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="25" y="128" width="16" height="8" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <!-- KMC building -->
+    <rect x="58" y="76" width="72" height="98" fill="#E8D5B0" stroke="#1C1C2E" stroke-width="2.5"/>
+    <rect x="56" y="72" width="76" height="8"  fill="#D4B88A" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="66"  y="86"  width="14" height="18" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="88"  y="86"  width="14" height="18" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="110" y="86"  width="14" height="18" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="66"  y="116" width="14" height="18" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="88"  y="116" width="14" height="18" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="110" y="116" width="14" height="18" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="80"  y="148" width="28" height="26" fill="#B0824A" stroke="#1C1C2E" stroke-width="2"/>
+    <ellipse cx="94" cy="148" rx="14" ry="9" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <!-- flat building with water tank -->
+    <rect x="148" y="95" width="58" height="79" fill="#F0E0C4" stroke="#1C1C2E" stroke-width="2.5"/>
+    <rect x="154" y="105" width="12" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="178" y="105" width="12" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="154" y="130" width="12" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="178" y="130" width="12" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="163" y="150" width="24" height="24" fill="#B0824A" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="154" y="80" width="34" height="17" rx="2" fill="#AAC0D8" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="164" y="97" width="14" height="6"  fill="#7A9BB8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <!-- rickshaw -->
+    <rect x="222" y="183" width="52" height="28" rx="4" fill="#E8722A" stroke="#1C1C2E" stroke-width="2.5"/>
+    <rect x="226" y="169" width="44" height="20" rx="3" fill="#FFF8ED" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="226" y="175" width="44" height="5"  fill="#2A8A7A"/>
+    <circle cx="238" cy="213" r="8" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+    <circle cx="238" cy="213" r="3" fill="#AAA"/>
+    <circle cx="264" cy="213" r="8" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+    <circle cx="264" cy="213" r="3" fill="#AAA"/>
+    <!-- chai stall -->
+    <rect x="296" y="160" width="66" height="44" rx="3" fill="#F5C542" stroke="#1C1C2E" stroke-width="2.5"/>
+    <polygon points="293,160 362,160 367,143 288,143" fill="#E8722A" stroke="#1C1C2E" stroke-width="2"/>
+    <ellipse cx="314" cy="166" rx="9" ry="7" fill="#B06A30" stroke="#1C1C2E" stroke-width="1.5"/>
+    <ellipse cx="336" cy="166" rx="9" ry="7" fill="#B06A30" stroke="#1C1C2E" stroke-width="1.5"/>
+    <text x="305" y="196" font-family="Nunito,sans-serif" font-size="8.5" font-weight="800" fill="#1C1C2E">CHAI DHABA</text>
+    <!-- tall building -->
+    <rect x="380" y="44" width="62" height="130" fill="#E0D0B8" stroke="#1C1C2E" stroke-width="2.5"/>
+    <rect x="390" y="54"  width="14" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="414" y="54"  width="14" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="390" y="80"  width="14" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="414" y="80"  width="14" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="390" y="106" width="14" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="414" y="106" width="14" height="14" fill="#C4D0E8" stroke="#1C1C2E" stroke-width="1.5"/>
+    <rect x="397" y="130" width="26" height="44" fill="#B0824A" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="390" y="130" width="10" height="7"  fill="#AAC0D8" stroke="#1C1C2E" stroke-width="1"/>
+    <!-- saddar arch -->
+    <rect x="460" y="105" width="104" height="69" fill="#E8D5B0" stroke="#1C1C2E" stroke-width="2.5"/>
+    <rect x="458" y="101" width="14" height="73" fill="#E8D5B0" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="552" y="101" width="14" height="73" fill="#E8D5B0" stroke="#1C1C2E" stroke-width="2"/>
+    <ellipse cx="512" cy="101" rx="27" ry="15" fill="#E8D5B0" stroke="#1C1C2E" stroke-width="2.5"/>
+    <rect x="498" y="131" width="28" height="43" fill="#8B4A20" stroke="#1C1C2E" stroke-width="2"/>
+    <ellipse cx="512" cy="131" rx="14" ry="10" fill="#8B4A20" stroke="#1C1C2E" stroke-width="2"/>
+    <!-- water tanker -->
+    <rect x="582" y="162" width="72" height="26" rx="4" fill="#AAC0D8" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="638" y="152" width="30" height="36" rx="3" fill="#7A9BB8" stroke="#1C1C2E" stroke-width="2"/>
+    <rect x="642" y="155" width="18" height="11" rx="2" fill="#C4E0F0" stroke="#1C1C2E" stroke-width="1.5"/>
+    <circle cx="596" cy="190" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+    <circle cx="636" cy="190" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+    <circle cx="654" cy="190" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+    <!-- road -->
+    <rect x="0" y="200" width="700" height="60" fill="#D4C8B0"/>
+    <rect x="0" y="200" width="700" height="4"  fill="#1C1C2E"/>
+    <rect x="30"  y="215" width="38" height="5" rx="2.5" fill="#F5C542"/>
+    <rect x="120" y="215" width="38" height="5" rx="2.5" fill="#F5C542"/>
+    <rect x="210" y="215" width="38" height="5" rx="2.5" fill="#F5C542"/>
+    <rect x="310" y="215" width="38" height="5" rx="2.5" fill="#F5C542"/>
+    <rect x="410" y="215" width="38" height="5" rx="2.5" fill="#F5C542"/>
+    <rect x="510" y="215" width="38" height="5" rx="2.5" fill="#F5C542"/>
+    <rect x="610" y="215" width="38" height="5" rx="2.5" fill="#F5C542"/>
+    <!-- Farid on street -->
+    <g transform="translate(172,165)">
+      <rect x="-11" y="-30" width="22" height="34" rx="4" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="2"/>
+      <circle cx="0" cy="-40" r="14" fill="#F0C896" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="0" cy="-50" rx="12" ry="7" fill="#2C1810" stroke="#1C1C2E" stroke-width="1.5"/>
+      <circle cx="-4" cy="-41" r="2" fill="#1C1C2E"/>
+      <circle cx="4"  cy="-41" r="2" fill="#1C1C2E"/>
+      <path d="M-5,-35 Q0,-32 5,-35" stroke="#2C1810" stroke-width="1.5" fill="none"/>
+      <rect x="11"  y="-24" width="14" height="17" rx="2" fill="#FFF8ED" stroke="#1C1C2E" stroke-width="1.5"/>
+      <line x1="13" y1="-20" x2="23" y2="-20" stroke="#1C1C2E" stroke-width="1"/>
+      <line x1="13" y1="-15" x2="23" y2="-15" stroke="#1C1C2E" stroke-width="1"/>
+      <rect x="-10" y="4"  width="9" height="14" rx="2" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="1"   y="4"  width="9" height="14" rx="2" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="-20" y="21" width="40" height="13" rx="4" fill="#E8722A" stroke="#1C1C2E" stroke-width="1.5"/>
+      <text x="0" y="30" text-anchor="middle" font-family="Fredoka One,cursive" font-size="8" fill="white">FARID</text>
+    </g>
+  </svg>
+  <div style="padding:0 16px 10px;width:100%;">
+    <div class="title-box">
+      <div class="title-main">🔍 Karachi<br>Typhoid Mystery</div>
+      <div class="title-sub">A Public Health Puzzle Game</div>
+    </div>
+  </div>
+  <div class="title-footer">
+    <button class="btn-start" id="btn-title-start">▶ Start Investigation</button>
+    <p class="tagline">Karachi is under threat — can you find the source? 🦠</p>
+  </div>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div id="screen-intro" class="screen">
+  <div class="intro-wrap">
+    <div class="panel-header">📋 Mission Briefing — Karachi Health Department</div>
+    <div class="panel-body">
+      <p class="story-text">People across <strong>Lyari, Saddar, and Orangi Town</strong> are falling ill with typhoid fever. The <strong>Karachi City Health Department</strong> has sent their best investigators.</p>
+      <p class="story-text">You are <strong>Farid</strong>, a Medical Officer. Work with <strong>Ismail</strong> (Water Inspector) and <strong>Sahal</strong> (Community Health Worker) to find the source before more people get sick!</p>
+    </div>
+    <div class="char-row">
+      <!-- Farid -->
+      <div class="char-card">
+        <svg width="70" height="82" viewBox="0 0 70 82">
+          <rect x="19" y="32" width="32" height="34" rx="5" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="2"/>
+          <circle cx="35" cy="23" r="16" fill="#F0C896" stroke="#1C1C2E" stroke-width="2"/>
+          <ellipse cx="35" cy="10" rx="14" ry="8" fill="#2C1810" stroke="#1C1C2E" stroke-width="2"/>
+          <circle cx="28" cy="22" r="2.5" fill="#1C1C2E"/><circle cx="42" cy="22" r="2.5" fill="#1C1C2E"/>
+          <path d="M28,29 Q35,32 42,29" stroke="#2C1810" stroke-width="1.8" fill="none"/>
+          <rect x="51" y="37" width="14" height="18" rx="2" fill="#FFF8ED" stroke="#1C1C2E" stroke-width="1.5"/>
+          <line x1="53" y1="42" x2="63" y2="42" stroke="#1C1C2E" stroke-width="1"/>
+          <line x1="53" y1="47" x2="63" y2="47" stroke="#1C1C2E" stroke-width="1"/>
+          <rect x="19" y="65" width="13" height="15" rx="3" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+          <rect x="38" y="65" width="13" height="15" rx="3" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+        </svg>
+        <div class="char-name">Farid</div><div class="char-role">Medical Officer</div>
+      </div>
+      <!-- Ismail -->
+      <div class="char-card">
+        <svg width="70" height="82" viewBox="0 0 70 82">
+          <rect x="19" y="32" width="32" height="34" rx="5" fill="#E8722A" stroke="#1C1C2E" stroke-width="2"/>
+          <circle cx="35" cy="23" r="16" fill="#D4A574" stroke="#1C1C2E" stroke-width="2"/>
+          <ellipse cx="35" cy="11" rx="19" ry="9" fill="#F5C542" stroke="#1C1C2E" stroke-width="2"/>
+          <rect x="17" y="14" width="36" height="6" rx="3" fill="#E8C030" stroke="#1C1C2E" stroke-width="1.5"/>
+          <circle cx="28" cy="22" r="2.5" fill="#1C1C2E"/><circle cx="42" cy="22" r="2.5" fill="#1C1C2E"/>
+          <path d="M28,28 Q35,32 42,28" stroke="#8B5520" stroke-width="1.8" fill="none"/>
+          <rect x="5"  y="37" width="14" height="18" rx="2" fill="#FFF8ED" stroke="#1C1C2E" stroke-width="1.5"/>
+          <rect x="9"  y="33" width="6"  height="6"  rx="1" fill="#1C1C2E"/>
+          <rect x="19" y="65" width="13" height="15" rx="3" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+          <rect x="38" y="65" width="13" height="15" rx="3" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+        </svg>
+        <div class="char-name">Ismail</div><div class="char-role">Water Inspector</div>
+      </div>
+      <!-- Sahal -->
+      <div class="char-card">
+        <svg width="70" height="82" viewBox="0 0 70 82">
+          <rect x="19" y="32" width="32" height="34" rx="5" fill="#7B5EA7" stroke="#1C1C2E" stroke-width="2"/>
+          <circle cx="35" cy="23" r="16" fill="#C8956A" stroke="#1C1C2E" stroke-width="2"/>
+          <ellipse cx="35" cy="10" rx="14" ry="8" fill="#1C1810" stroke="#1C1C2E" stroke-width="2"/>
+          <circle cx="28" cy="22" r="2.5" fill="#1C1C2E"/><circle cx="42" cy="22" r="2.5" fill="#1C1C2E"/>
+          <path d="M28,28 Q35,33 42,28" stroke="#8B5520" stroke-width="1.8" fill="none"/>
+          <rect x="51" y="39" width="16" height="14" rx="3" fill="#D94040" stroke="#1C1C2E" stroke-width="1.5"/>
+          <rect x="46" y="34" width="8"  height="7"  rx="2" fill="#D94040" stroke="#1C1C2E" stroke-width="1.5"/>
+          <line x1="55" y1="46" x2="63" y2="46" stroke="white" stroke-width="2"/>
+          <line x1="59" y1="42" x2="59" y2="50" stroke="white" stroke-width="2"/>
+          <rect x="19" y="65" width="13" height="15" rx="3" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+          <rect x="38" y="65" width="13" height="15" rx="3" fill="#1A2744" stroke="#1C1C2E" stroke-width="2"/>
+        </svg>
+        <div class="char-name">Sahal</div><div class="char-role">Community Health</div>
+      </div>
+    </div>
+    <div class="panel-header">🎮 How To Play</div>
+    <div class="panel-body">
+      <p class="story-text">🔍 <strong>Visit all 6 locations</strong> around Karachi to gather clues<br>🧪 <strong>Answer each question</strong> correctly to earn 30 points<br>🦠 After 3+ visits, press <strong>"Identify the Source"</strong> to solve the case<br>💧 Wrong answers cost <strong>Health Points</strong> — think carefully!</p>
+    </div>
+    <div style="text-align:center;padding:12px 0 6px;">
+      <button class="btn-action orange" id="btn-intro-start">🕵️ Begin Investigation!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="screen-game" class="screen">
+  <div class="game-top-bar">
+    <div class="game-title-bar">🕵️ Farid's Case</div>
+    <div class="health-wrap">
+      <span class="health-label">Health:</span>
+      <div class="health-bar"><div class="health-fill" id="health-fill" style="width:100%;background:var(--green);"></div></div>
+    </div>
+    <div class="score-display">⭐ <span id="score-val">0</span></div>
+  </div>
+  <div class="game-area">
+    <div class="progress-dots" id="progress-dots"></div>
+    <div class="map-label">📍 Karachi — Choose a Location</div>
+    <div class="loc-grid" id="loc-grid"></div>
+    <div class="clue-panel">
+      <div class="clue-panel-title">🔎 Evidence Collected</div>
+      <div class="clue-list" id="clue-list"><span class="no-clue">No clues yet — visit a location!</span></div>
+    </div>
+    <div style="text-align:center;padding-bottom:10px;">
+      <button class="btn-action orange" id="btn-conclude" style="display:none;">🦠 Identify the Outbreak Source!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="screen-result" class="screen">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;">
+    <div class="result-box">
+      <div class="result-icon"  id="result-icon">🏆</div>
+      <div class="result-title" id="result-title">Case Solved!</div>
+      <div class="result-text"  id="result-text"></div>
+      <div class="result-score">Score: <span id="final-score">0</span> pts &nbsp;|&nbsp; Health: <span id="final-health">100</span>%</div>
+      <div>
+        <button class="btn-action"        id="btn-play-again">🔄 Play Again</button>
+        <button class="btn-action orange" id="btn-learn">📚 Learn More</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOCATION MODAL ══ -->
+<div class="modal-backdrop" id="loc-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-loc-name">Location</span>
+      <button class="modal-close" id="modal-close-btn">✕</button>
+    </div>
+    <div class="modal-scene"  id="modal-scene"></div>
+    <div class="modal-body">
+      <div class="modal-q"  id="modal-q"></div>
+      <div class="choices"  id="choices"></div>
+      <div class="fb-banner" id="loc-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONCLUDE MODAL ══ -->
+<div class="modal-backdrop" id="conclude-modal">
+  <div class="modal-box">
+    <div class="modal-header" style="background:var(--teal);">
+      <span class="modal-title">🦠 Identify the Outbreak Source</span>
+      <button class="modal-close" id="conclude-close-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="story-text" style="margin-bottom:12px;">Based on your investigation, what is the <strong>primary source</strong> of the typhoid outbreak?</p>
+      <div class="choices"   id="conclude-choices"></div>
+      <div class="fb-banner" id="conclude-fb"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ── DATA ── */
+const LOCS = [
+  {
+    id:'water_pump', name:'Hand Pump — Lyari Lane', hint:'💧 Rusty pump near open drain',
+    isSource:false, bg:'#D0EEFF',
+    scene:`<svg width="120" height="88" viewBox="0 0 120 88">
+      <rect x="0" y="68" width="120" height="20" fill="#D4C8B0"/>
+      <rect x="28" y="60" width="64" height="10" rx="2" fill="#8B7355" stroke="#1C1C2E" stroke-width="2"/>
+      <path d="M33,64 Q60,60 87,64" stroke="#4A8A5A" stroke-width="2" fill="none"/>
+      <rect x="52" y="18" width="8" height="52" rx="2" fill="#AAB8C8" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="38" y="34" width="34" height="8" rx="3" fill="#AAB8C8" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="56" cy="20" rx="13" ry="9" fill="#8A9AB0" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="56" cy="73" rx="13" ry="5" fill="#87CEEB" stroke="#1C1C2E" stroke-width="1.5" opacity=".7"/>
+      <line x1="52" y1="70" x2="50" y2="77" stroke="#87CEEB" stroke-width="2"/>
+      <line x1="58" y1="70" x2="60" y2="77" stroke="#87CEEB" stroke-width="2"/>
+      <circle cx="62" cy="40" r="3" fill="#B06A30" opacity=".75"/>
+      <circle cx="48" cy="36" r="2" fill="#B06A30" opacity=".75"/>
+      <circle cx="92" cy="43" r="10" fill="#D4A574" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="85" y="53" width="14" height="18" rx="3" fill="#E8722A" stroke="#1C1C2E" stroke-width="1.5"/>
+      <ellipse cx="92" cy="34" rx="11" ry="6" fill="#F5C542" stroke="#1C1C2E" stroke-width="1.5"/>
+    </svg>`,
+    dialogue:'<strong>Ismail</strong> tests the water. "Farid, this pump is very close to that open drain! After monsoon rains, sewage can easily contaminate this source."',
+    question:'What disease spreads through water contaminated with faecal matter?',
+    opts:[
+      {t:'🦟 Malaria — mosquito bites',             ok:false, fb:'Malaria spreads through mosquito bites, not water.'},
+      {t:'🦠 Typhoid fever — Salmonella Typhi',     ok:true,  fb:'Correct! Typhoid is caused by Salmonella Typhi which spreads via contaminated water.'},
+      {t:'🤧 Common cold — sneezing',               ok:false, fb:'The cold spreads via respiratory droplets, not water.'},
+      {t:'🐍 Rabies — animal bites',                ok:false, fb:'Rabies spreads through animal bites, not waterborne routes.'}
+    ],
+    clue:'💧 Contaminated pump near open drain'
+  },
+  {
+    id:'gol_gappa', name:'Gol Gappa Cart — Saddar', hint:'🍽️ Street food, no handwashing',
+    isSource:false, bg:'#FFF4C0',
+    scene:`<svg width="120" height="88" viewBox="0 0 120 88">
+      <rect x="0" y="70" width="120" height="18" fill="#D4C8B0"/>
+      <rect x="24" y="34" width="72" height="38" rx="4" fill="#F5C542" stroke="#1C1C2E" stroke-width="2.5"/>
+      <polygon points="20,34 100,34 104,18 16,18" fill="#E8722A" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="34" y="39" width="20" height="26" rx="3" fill="#F5F0E8" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="44" cy="39" rx="10" ry="5" fill="#E8D8B0" stroke="#1C1C2E" stroke-width="1.5"/>
+      <ellipse cx="76" cy="44" rx="12" ry="10" fill="#8B5520" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="76" cy="35" rx="12" ry="5"  fill="#A06030" stroke="#1C1C2E" stroke-width="1.5"/>
+      <circle cx="36" cy="72" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+      <circle cx="80" cy="72" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+    </svg>`,
+    dialogue:'<strong>Sahal</strong> observes the vendor. "The seller handles puris without gloves and rinses hands in stale water. The tamarind water is not boiled — typhoid bacteria can live here!"',
+    question:'Which practice BEST prevents typhoid from spreading via street food?',
+    opts:[
+      {t:'🚿 Washing hands with soap and clean water before prep', ok:true,  fb:'Correct! Proper handwashing removes Salmonella Typhi — the single best prevention.'},
+      {t:'🌬️ Blowing on food to cool it',                         ok:false, fb:'Blowing on food transfers more bacteria — never do this!'},
+      {t:'🧂 Adding extra salt',                                   ok:false, fb:'Salt alone does not kill typhoid bacteria.'},
+      {t:'🌞 Keeping food in sunlight',                            ok:false, fb:'Warmth helps bacteria multiply faster — not safer!'}
+    ],
+    clue:'🍽️ Street food — poor hand hygiene observed'
+  },
+  {
+    id:'water_tanker', name:'Water Tanker — Orangi Town', hint:'🚰 Unregulated tanker, no certificate',
+    isSource:true, bg:'#D0E8FF',
+    scene:`<svg width="120" height="88" viewBox="0 0 120 88">
+      <rect x="0" y="70" width="120" height="18" fill="#D4C8B0"/>
+      <rect x="6" y="44" width="92" height="28" rx="5" fill="#AAC0D8" stroke="#1C1C2E" stroke-width="2.5"/>
+      <rect x="80" y="34" width="32" height="38" rx="4" fill="#7A9BB8" stroke="#1C1C2E" stroke-width="2.5"/>
+      <rect x="83" y="37" width="20" height="12" rx="2" fill="#C4E0F0" stroke="#1C1C2E" stroke-width="1.5"/>
+      <ellipse cx="52" cy="44" rx="42" ry="13" fill="#9AB8D0" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="52" cy="36" rx="13" ry="5"  fill="#8AB0C8" stroke="#1C1C2E" stroke-width="2"/>
+      <path d="M38,54 L43,47 L49,56 L54,49" stroke="#D94040" stroke-width="2.5" fill="none"/>
+      <circle cx="43" cy="62" r="3" fill="#87CEEB" opacity=".85"/>
+      <circle cx="50" cy="65" r="2" fill="#87CEEB" opacity=".85"/>
+      <circle cx="22" cy="72" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+      <circle cx="62" cy="72" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+      <circle cx="93" cy="72" r="7" fill="#333" stroke="#1C1C2E" stroke-width="2"/>
+      <circle cx="108" cy="40" r="9" fill="#F0C896" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="101" y="49" width="14" height="18" rx="3" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="1.5"/>
+    </svg>`,
+    dialogue:'<strong>Farid</strong> runs water tests. "Cracks in the tank, fill point near a sewage nala — Ismail checks records — NO health certificate! Bacteria count is critical. This is our source!"',
+    question:'Why are unregulated tankers without health certificates dangerous?',
+    opts:[
+      {t:'💰 They charge higher prices',                                          ok:false, fb:'Cost is not the public health concern here.'},
+      {t:'🦠 They may carry Salmonella Typhi from contaminated fill sources',     ok:true,  fb:'Perfect! Tankers filling from nalas or open channels bring typhoid bacteria directly into homes.'},
+      {t:'🌊 They contain too much fluoride',                                     ok:false, fb:'Fluoride is not the main concern with contaminated tanker water.'},
+      {t:'🚗 They cause traffic jams in narrow streets',                          ok:false, fb:'Traffic issues are not a typhoid risk factor!'}
+    ],
+    clue:'🔴 CRACKED tanker filling from unsafe nala — PRIME SUSPECT!'
+  },
+  {
+    id:'clinic', name:'Sehat Clinic — Burns Road', hint:'🏥 Doctor reports patient cluster',
+    isSource:false, bg:'#FFE8D0',
+    scene:`<svg width="120" height="88" viewBox="0 0 120 88">
+      <rect x="0" y="70" width="120" height="18" fill="#D4C8B0"/>
+      <rect x="18" y="20" width="84" height="50" fill="#F0E8D8" stroke="#1C1C2E" stroke-width="2.5"/>
+      <polygon points="12,22 108,22 104,6 16,6" fill="#E8D0B0" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="26" y="32" width="18" height="16" rx="2" fill="#C4E0F0" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="74" y="32" width="18" height="16" rx="2" fill="#C4E0F0" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="46" y="48" width="28" height="22" rx="2" fill="#8B5520" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="60" cy="48" rx="14" ry="9" fill="#8B5520" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="54" y="10" width="12" height="4" rx="1" fill="#D94040"/>
+      <rect x="58" y="6"  width="4" height="12" rx="1" fill="#D94040"/>
+      <rect x="28" y="23" width="64" height="10" rx="3" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="1.5"/>
+      <text x="60" y="30" text-anchor="middle" font-family="Nunito,sans-serif" font-size="6" font-weight="800" fill="white">SEHAT CLINIC</text>
+      <circle cx="104" cy="48" r="9" fill="#C8956A" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="97"  y="57" width="14" height="14" rx="3" fill="#FFFFFF" stroke="#1C1C2E" stroke-width="1.5"/>
+    </svg>`,
+    dialogue:'<strong>Sahal</strong> speaks with Dr. Ahmed. "14 patients from Orangi Town arrived this week with high fever, headache, and stomach pain — classic typhoid. All live on the same water tanker delivery route!"',
+    question:'What is the BEST way to confirm a typhoid diagnosis?',
+    opts:[
+      {t:'🌡️ Measure body temperature only',                         ok:false, fb:'Fever has many causes — more specific testing is needed.'},
+      {t:'🩸 Blood culture — confirms Salmonella Typhi bacteria',    ok:true,  fb:'Correct! Blood culture is the gold standard for diagnosing typhoid fever.'},
+      {t:'👃 Smell the patient\'s breath for diagnosis',             ok:false, fb:'There is no breath-smell test for typhoid — not medically valid.'},
+      {t:'🌿 Give herbal tea and observe for a week',                ok:false, fb:'Typhoid requires antibiotics — delaying treatment is dangerous!'}
+    ],
+    clue:'🏥 14 patients all from Orangi tanker zone'
+  },
+  {
+    id:'school', name:'Government School — Lyari', hint:'🏫 Students sick after drinking water',
+    isSource:false, bg:'#E8D8F8',
+    scene:`<svg width="120" height="88" viewBox="0 0 120 88">
+      <rect x="0" y="70" width="120" height="18" fill="#D4C8B0"/>
+      <rect x="8"  y="22" width="104" height="48" fill="#E8D8F0" stroke="#1C1C2E" stroke-width="2.5"/>
+      <rect x="8"  y="14" width="104" height="10" fill="#D0B8E8" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="57" y="0" width="4" height="22" fill="#AAA" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="61" y="2" width="18" height="10" rx="1" fill="#01411C" stroke="#1C1C2E" stroke-width="1"/>
+      <rect x="16" y="32" width="18" height="14" rx="2" fill="#C4E0F0" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="50" y="32" width="18" height="14" rx="2" fill="#C4E0F0" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="84" y="32" width="18" height="14" rx="2" fill="#C4E0F0" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="46" y="50" width="26" height="20" rx="2" fill="#8B5520" stroke="#1C1C2E" stroke-width="2"/>
+      <rect x="18" y="15" width="84" height="8" rx="2" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="1"/>
+      <text x="60" y="21" text-anchor="middle" font-family="Nunito,sans-serif" font-size="5.5" font-weight="800" fill="white">GOVT PRIMARY SCHOOL</text>
+      <circle cx="100" cy="52" r="8" fill="#F0C896" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect  x="94"  y="60" width="12" height="12" rx="3" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="1.5"/>
+    </svg>`,
+    dialogue:'<strong>Farid</strong> speaks to the principal. "Children fell sick after drinking from the school tank. Ismail checks — not cleaned in months! But all the kids live in Orangi, served by that tanker."',
+    question:'How often should water storage tanks be cleaned and disinfected?',
+    opts:[
+      {t:'🗓️ At least every 3–6 months',   ok:true,  fb:'Correct! Tanks need cleaning every 3–6 months to prevent bacterial growth.'},
+      {t:'📅 Once every 10 years',          ok:false, fb:'Far too infrequent — bacteria grow rapidly in stagnant water!'},
+      {t:'🙅 Never — water cleans itself',  ok:false, fb:'Water does NOT clean itself — typhoid bacteria can thrive in stored water.'},
+      {t:'☀️ Only after flooding',          ok:false, fb:'Regular cleaning is essential regardless of floods.'}
+    ],
+    clue:'🏫 Dirty school tank — same Orangi tanker delivery area'
+  },
+  {
+    id:'market', name:'Sabzi Mandi — Burns Road', hint:'🥬 Vegetables rinsed in nala water?',
+    isSource:false, bg:'#C8F0C8',
+    scene:`<svg width="120" height="88" viewBox="0 0 120 88">
+      <rect x="0" y="70" width="120" height="18" fill="#D4C8B0"/>
+      <rect x="10" y="36" width="100" height="36" rx="4" fill="#F5C542" stroke="#1C1C2E" stroke-width="2.5"/>
+      <polygon points="6,36 114,36 118,20 2,20" fill="#2A8A7A" stroke="#1C1C2E" stroke-width="2"/>
+      <ellipse cx="30" cy="42" rx="14" ry="8" fill="#4CAF50" stroke="#1C1C2E" stroke-width="1.5"/>
+      <ellipse cx="60" cy="40" rx="14" ry="9" fill="#E8722A" stroke="#1C1C2E" stroke-width="1.5"/>
+      <ellipse cx="90" cy="42" rx="14" ry="8" fill="#F5E642" stroke="#1C1C2E" stroke-width="1.5"/>
+      <rect x="48" y="54" width="16" height="14" rx="3" fill="#87CEEB" stroke="#1C1C2E" stroke-width="2"/>
+      <path d="M52,54 Q56,49 62,54" stroke="#1C1C2E" stroke-width="1.5" fill="none"/>
+      <rect x="28" y="22" width="64" height="10" rx="3" fill="#E8722A" stroke="#1C1C2E" stroke-width="1.5"/>
+      <text x="60" y="29" text-anchor="middle" font-family="Nunito,sans-serif" font-size="6.5" font-weight="800" fill="white">SABZI MANDI</text>
+    </svg>`,
+    dialogue:'<strong>Ismail</strong> checks. "Some vendors wash vegetables in open channel water. Today\'s test shows no Salmonella here — but this is still a risk. Note it and keep investigating."',
+    question:'Why must raw vegetables be washed with SAFE clean water?',
+    opts:[
+      {t:'🌈 To make them look brighter in colour',                              ok:false, fb:'Appearance is not the reason — food safety is!'},
+      {t:'🦠 To remove bacteria from contaminated irrigation water or soil',     ok:true,  fb:'Right! Vegetables can carry typhoid bacteria from contaminated water or soil.'},
+      {t:'💧 Because dirty water tastes better',                                 ok:false, fb:'Dirty water is never safer — always use clean water for food.'},
+      {t:'🐛 Only to remove visible insects',                                    ok:false, fb:'Bacteria are invisible — washing removes them even when nothing is visible.'}
+    ],
+    clue:'🥬 Vegetable washing risk noted — not the main source'
+  }
+];
+
+const CONCLUDE_OPTS = [
+  {t:'🍽️ Gol Gappa cart in Saddar — poor hand hygiene',                              ok:false},
+  {t:'🚰 Unregulated water tanker filling from contaminated nala — Orangi Town',     ok:true},
+  {t:'🥬 Vegetables washed in open drain water at the market',                       ok:false},
+  {t:'🏫 Uncleaned water storage tank at the government school',                     ok:false}
+];
+
+/* ── STATE ── */
+let S = { score:0, health:100, clues:[], visited:new Set(), curLoc:null, answering:false, concluded:false };
+
+/* ── HELPERS ── */
+const el = id => document.getElementById(id);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  el('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = el('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function openModal(id)  { el(id).classList.add('open');    document.body.style.overflow='hidden'; }
+function closeModal(id) { el(id).classList.remove('open'); document.body.style.overflow=''; }
+
+/* ── RENDER GAME ── */
+function render() {
+  el('score-val').textContent = S.score;
+  const hf = el('health-fill');
+  hf.style.width      = S.health+'%';
+  hf.style.background = S.health>60 ? 'var(--green)' : S.health>30 ? 'var(--yellow)' : 'var(--red)';
+
+  el('progress-dots').innerHTML = LOCS.map(l =>
+    `<div class="dot${S.visited.has(l.id)?' done':''}"></div>`).join('');
+
+  el('loc-grid').innerHTML = LOCS.map(loc => {
+    const vis = S.visited.has(loc.id);
+    const src = vis && loc.isSource;
+    const ov  = vis ? `<div class="visited-overlay ${src?'vsrc':'vok'}">${src?'🔴 SUSPICIOUS!':'✓ Visited'}</div>` : '';
+    return `<div class="loc-card${vis?' visited':''}" data-id="${loc.id}" role="button" tabindex="${vis?-1:0}">
+      <div class="loc-illus" style="background:${loc.bg};">${loc.scene}</div>
+      <div class="loc-name">${loc.name}</div>
+      <div class="loc-hint">${loc.hint}</div>
+      ${ov}
+    </div>`;
+  }).join('');
+
+  el('loc-grid').querySelectorAll('.loc-card:not(.visited)').forEach(c => {
+    c.addEventListener('click', () => openLoc(c.dataset.id));
+    c.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') openLoc(c.dataset.id); });
+  });
+
+  const cl = el('clue-list');
+  cl.innerHTML = S.clues.length
+    ? S.clues.map(c=>`<div class="clue-tag">${c}</div>`).join('')
+    : '<span class="no-clue">No clues yet — visit a location!</span>';
+
+  el('btn-conclude').style.display = (S.visited.size>=3 && !S.concluded) ? 'inline-block' : 'none';
+}
+
+/* ── OPEN LOCATION ── */
+function openLoc(id) {
+  if (S.visited.has(id)) return;
+  const loc = LOCS.find(l=>l.id===id);
+  S.curLoc    = loc;
+  S.answering = true;
+
+  el('modal-loc-name').textContent = '📍 '+loc.name;
+  el('modal-scene').innerHTML = `${loc.scene}<div class="modal-dialogue">${loc.dialogue}</div>`;
+  el('modal-q').innerHTML = `<strong>🧪 Farid asks:</strong> ${loc.question}`;
+
+  el('choices').innerHTML = loc.opts.map((o,i)=>`
+    <button class="choice-btn" data-idx="${i}">
+      <span class="choice-lbl">${['A','B','C','D'][i]}</span> ${o.t}
+    </button>`).join('');
+
+  const fb = el('loc-fb');
+  fb.className = 'fb-banner';
+  fb.textContent = '';
+
+  el('choices').querySelectorAll('.choice-btn').forEach(b =>
+    b.addEventListener('click', () => answer(parseInt(b.dataset.idx))));
+
+  openModal('loc-modal');
+}
+
+/* ── ANSWER ── */
+function answer(idx) {
+  if (!S.answering) return;
+  S.answering = false;
+
+  const loc  = S.curLoc;
+  const opt  = loc.opts[idx];
+  const btns = el('choices').querySelectorAll('.choice-btn');
+
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if (loc.opts[i].ok) b.classList.add('correct');
+  });
+  if (!opt.ok) btns[idx].classList.add('wrong');
+
+  const fb = el('loc-fb');
+  if (opt.ok) {
+    S.score += 30;
+    fb.className   = 'fb-banner ok';
+    fb.textContent = '✅ '+opt.fb;
+  } else {
+    S.health = Math.max(0, S.health-20);
+    fb.className   = 'fb-banner bad';
+    fb.textContent = '❌ '+opt.fb;
+  }
+
+  S.visited.add(loc.id);
+  S.clues.push(loc.clue);
+
+  setTimeout(() => {
+    closeModal('loc-modal');
+    render();
+    if (S.health<=0) setTimeout(()=>showResult(false), 500);
+  }, 2700);
+}
+
+/* ── CONCLUSION ── */
+function showConclusion() {
+  el('conclude-choices').innerHTML = CONCLUDE_OPTS.map((o,i)=>`
+    <button class="choice-btn" data-ok="${o.ok}">
+      <span class="choice-lbl">🔎</span> ${o.t}
+    </button>`).join('');
+
+  const fb = el('conclude-fb');
+  fb.className   = 'fb-banner';
+  fb.textContent = '';
+
+  el('conclude-choices').querySelectorAll('.choice-btn').forEach(b =>
+    b.addEventListener('click', ()=>conclude(b)));
+
+  openModal('conclude-modal');
+}
+
+function conclude(btn) {
+  const ok   = btn.dataset.ok==='true';
+  const btns = el('conclude-choices').querySelectorAll('.choice-btn');
+  btns.forEach(b => b.disabled=true);
+
+  const fb = el('conclude-fb');
+  if (ok) {
+    btn.classList.add('correct');
+    S.score += 50;
+    S.concluded = true;
+    fb.className   = 'fb-banner ok';
+    fb.textContent = '✅ Correct! That is the outbreak source!';
+    setTimeout(()=>{ closeModal('conclude-modal'); showResult(true); }, 1900);
+  } else {
+    btn.classList.add('wrong');
+    S.health = Math.max(0, S.health-25);
+    fb.className   = 'fb-banner bad';
+    fb.textContent = '❌ Not quite! Review your evidence and try again.';
+    render();
+    setTimeout(()=>{
+      if (S.health<=0) { closeModal('conclude-modal'); showResult(false); return; }
+      btns.forEach(b=>{ b.disabled=false; b.classList.remove('wrong','correct'); });
+      fb.className='fb-banner'; fb.textContent='';
+    }, 2500);
+  }
+}
+
+/* ── RESULT ── */
+function showResult(won) {
+  el('final-score').textContent  = S.score;
+  el('final-health').textContent = S.health;
+  if (won) {
+    el('result-icon').textContent  = '🏆';
+    el('result-title').textContent = 'Case Solved!';
+    el('result-text').innerHTML    =
+      `<strong>Farid, Ismail and Sahal cracked it!</strong><br><br>
+       The unregulated water tanker filling from a contaminated nala in Orangi Town was spreading Salmonella Typhi across the neighbourhood.<br><br>
+       The Karachi Health Department responded:<br>
+       🚫 Tanker operator shut down &nbsp;💧 Emergency safe water supplied<br>
+       💉 Vaccination campaign launched &nbsp;🏥 All patients treated<br><br>
+       <em>You scored ${S.score} investigation points!</em>`;
+  } else {
+    el('result-icon').textContent  = '😓';
+    el('result-title').textContent = 'Case Not Solved';
+    el('result-text').innerHTML    =
+      `The team ran out of resources. More people got sick.<br><br>
+       The source was the <strong>unregulated water tanker in Orangi Town</strong> filling from a contaminated nala — a very real problem in Karachi.<br><br>
+       <em>Review the clues and try again!</em>`;
+  }
+  showScreen('result');
+}
+
+/* ── START ── */
+function startGame() {
+  S = { score:0, health:100, clues:[], visited:new Set(), curLoc:null, answering:false, concluded:false };
+  render();
+  showScreen('game');
+}
+
+/* ── BOOT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  el('btn-title-start').addEventListener('click', ()=>showScreen('intro'));
+  el('btn-intro-start').addEventListener('click', startGame);
+  el('btn-conclude').addEventListener('click', showConclusion);
+  el('btn-play-again').addEventListener('click', ()=>showScreen('intro'));
+  el('btn-learn').addEventListener('click', ()=>toast('🌐 Visit typhoidland.org to learn more about typhoid prevention!'));
+
+  el('modal-close-btn').addEventListener('click', ()=>{ if(!S.answering) closeModal('loc-modal'); });
+  el('conclude-close-btn').addEventListener('click', ()=>closeModal('conclude-modal'));
+
+  el('loc-modal').addEventListener('click', e=>{ if(e.target===el('loc-modal')&&!S.answering) closeModal('loc-modal'); });
+  el('conclude-modal').addEventListener('click', e=>{ if(e.target===el('conclude-modal')) closeModal('conclude-modal'); });
+
+  document.addEventListener('keydown', e=>{
+    if(e.key!=='Escape') return;
+    if(el('loc-modal').classList.contains('open')&&!S.answering) closeModal('loc-modal');
+    if(el('conclude-modal').classList.contains('open')) closeModal('conclude-modal');
+  });
+});
+</script>
+</body>
+</html>
